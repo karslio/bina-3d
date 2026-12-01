@@ -17,10 +17,19 @@
   .sira span { grid-row: 1; grid-column: 1 / span 3; color: var(--c); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
   button { font: inherit; padding: 5px 10px; border: 1px solid #aab4c0; background: #fff; border-radius: 6px; cursor: pointer; }
   button.secili { background: #1f4e79; border-color: #1f4e79; color: #fff; }
+  #ac { display: none; position: fixed; top: 8px; left: 8px; z-index: 3; padding: 7px 12px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,.93); }
+  /* telefon (kullanici 01-12-2026): secimler bina ustunu kapatmasin; menu kapali baslar, 'Secimler' dugmesiyle acilir */
+  @media (max-width: 820px), (max-height: 520px) {
+    #ac { display: block; }
+    #panel { display: none; top: 48px; left: 8px; right: 8px; padding: 5px 7px; font-size: 12px; gap: 4px 6px; max-height: calc(100% - 60px); overflow: auto; z-index: 2; }
+    body.acik #panel { display: flex; }
+    .sira { padding: 4px 5px 5px; } .sira button { padding: 5px 7px; }
+  }
   #hata { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; text-align: center; font-size: 16px; }
 </style>
 </head>
 <body>
+<button id="ac">&#9776; Secimler</button>
 <div id="panel">
   <div class="sira"><span>Kat</span><button data-g="kat" data-v="hepsi">Iki kat</button><button data-g="kat" data-v="zemin">Zemin kat</button><button data-g="kat" data-v="kat1">1. kat</button></div>
   <div class="sira"><span>Plan</span><button data-g="plan" data-v="asil">Orijinal</button><button data-g="plan" data-v="revize">Revize</button><button data-g="plan" data-v="revize2">Revize 2</button></div>
@@ -1218,6 +1227,8 @@ function bak() {
   if (durum.bakis === "ust") camera.position.set(22.5, 48 + h, -6.19);
   else if (durum.bakis === "giris") camera.position.set(40, 10 + h, -27);
   else camera.position.set(22.5, 31 + h, 23);
+  // dar ekranda (telefon, dik) bina eni sigsin diye kamera hedeften uzaklasir
+  const f = Math.max(1, 1.55 / camera.aspect); camera.position.sub(m).multiplyScalar(f).add(m);
   controls.update();
 }
 
@@ -1246,6 +1257,7 @@ document.querySelectorAll("button[data-g]").forEach(b => b.addEventListener("cli
   secili();
   if (g === "bakis") bak(); else { kur(); if (g === "kat") bak(); }
 }));
+document.getElementById("ac").addEventListener("click", () => document.body.classList.toggle("acik"));
 basla();
 </script>
 </body>
